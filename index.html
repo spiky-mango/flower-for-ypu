@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A flower for you</title>
+<meta name="claude:search" content="A romantic animated flower. Tap the button and a white rose-like bloom made of “I love you” in many languages opens and slowly rotates on a dark plum background.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#170f24}
+html,body{margin:0;height:100%}
+body{background:#170f24;overflow:hidden;font-family:Georgia,serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:italic 1.3rem Georgia,serif;padding:.9em 2em;border-radius:99px;border:0;background:#fff;color:#2b1840;box-shadow:0 0 40px #ffffff66;cursor:pointer}
+button:focus-visible{outline:3px solid #c9a8ff;outline-offset:4px}
+p{position:fixed;left:0;right:0;bottom:calc(5% + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:#fff;font-style:italic;font-size:1.5rem;opacity:0;transition:opacity 2s;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A white flower made of I love you in many languages"></canvas>
+<button id="b">Click this</button>
+<p id="m">I love you, in every way I can say it</p>
+<script>
+const L=["I love you", "আমি তোমাকে ভালোবাসি", "मैं तुमसे प्यार करता हूँ", "میں تم سے محبت کرتا ہوں", "أنا أحبك", "Te amo", "Je t’aime", "Ich liebe dich", "Ti amo", "Eu te amo", "Я тебя люблю", "Я тебе кохаю", "我爱你", "愛してる", "사랑해", "Seni seviyorum", "دوستت دارم", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "હું તને પ્રેમ કરું છું", "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "मी तुझ्यावर प्रेम करतो", "म तिमीलाई माया गर्छु", "මම ඔයාට ආදරෙයි", "ฉันรักคุณ", "Anh yêu em", "Aku cinta kamu", "Saya cintakan awak", "Mahal kita", "Nakupenda", "Ik hou van jou", "Jag älskar dig", "Jeg elsker deg", "Jeg elsker dig", "Rakastan sinua", "Ég elska þig", "Σ' αγαπώ", "אני אוהב אותך", "Tá grá agam duit", "Kocham cię", "Miluji tě", "Ľúbim ťa", "Szeretlek", "Te iubesc", "Обичам те", "Волим те", "Volim te", "Të dua", "Ես քեզ սիրում եմ", "მიყვარხარ", "Mən səni sevirəm", "Men seni sevaman", "Мен сені жақсы көремін", "Би чамд хайртай", "မင်းကိုချစ်တယ်", "ខ្ញុំស្រឡាញ់អ្នក", "ຂ້ອຍຮັກເຈົ້າ", "እወድሃለሁ", "Mo nifẹ rẹ", "A hụrụ m gị n'anya", "Ngiyakuthanda", "Ndiyakuthanda", "Ek is lief vir jou", "Aloha wau iā ʻoe", "Aroha ahau ki a koe", "Ou te alofa ia te oe", "Rwy'n dy garu di", "Maite zaitut", "T'estimo", "Quérote", "Ech hunn dech gär", "Ma armastan sind", "Es tevi mīlu", "Aš tave myliu"];
+const c=document.getElementById('c'),g=c.getContext('2d'),b=document.getElementById('b'),m=document.getElementById('m');
+let W,H,S,start=null,spin=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.d=d;S=Math.min(W*.4,H*.4)}
+addEventListener('resize',size);size();
+// layers: petals, length, half width, open angle from vertical, delay
+const layers=[[8,1,.42,1.45,0],[7,.86,.36,1.08,.12],[6,.7,.3,.74,.24],[5,.53,.23,.45,.36],[3,.36,.18,.18,.48]];
+const petals=[];let n=0;
+layers.forEach((l,i)=>{for(let k=0;k<l[0];k++){const words=[];
+ for(const [u,v] of [[.24,0],[.5,0],[.77,0],[.4,-.56],[.68,-.56],[.4,.56],[.68,.56]])words.push({u,v,t:L[n++%L.length]});
+ petals.push({l,a:k/l[0]*6.283+i*.7,words})}});
+const stars=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*6]);
+function point(p,u,v,o){
+ const [,len,w,open]=p.l,tilt=.06+(open-.06)*o;
+ const half=w*Math.pow(Math.sin(Math.PI*Math.min(u*.82+.04,1)),.7);
+ const curl=Math.sin(u*2.6)*.14*o-u*u*u*.12*(1-o);
+ const r=.04+len*u*Math.sin(tilt)+curl*len*Math.cos(tilt)*.4;
+ const y=len*u*Math.cos(tilt)-curl*len*Math.sin(tilt)*.4+v*v*half*.35;
+ const s=v*half*(.45+.55*o),ca=Math.cos(p.a+spin),sa=Math.sin(p.a+spin);
+ return [ca*r-sa*s,y,sa*r+ca*s];
+}
+function project([x,y,z]){const e=.85,Y=y*Math.cos(e)+z*Math.sin(e),Z=z*Math.cos(e)-y*Math.sin(e),f=3.5/(3.5+Z);return [W/2+x*S*f,H*.53-(Y-.25)*S*f,Z]}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function frame(now){
+ g.setTransform(g.d,0,0,g.d,0,0);g.clearRect(0,0,W,H);
+ g.fillStyle='#fff';
+ for(const [x,y,q] of stars){g.globalAlpha=.15+.2*Math.sin(now/900+q);g.fillRect(x*W,y*H,2,2)}
+ g.globalAlpha=1;
+ if(start!==null){
+  const T=(now-start)/6000;spin=now/5200;
+  const appear=Math.min(T*5,1);
+  const list=petals.map(p=>{const o=ease(Math.max(0,Math.min((T-p.l[4]*.6)/.7,1)));return {p,o,z:project(point(p,.6,0,o))[2]}}).sort((a,b)=>b.z-a.z);
+  for(const {p,o,z} of list){
+   const edge=[];for(let i=0;i<=14;i++)edge.push(project(point(p,i/14,1,o)));
+   for(let i=14;i>=0;i--)edge.push(project(point(p,i/14,-1,o)));
+   const a=project(point(p,0,0,o)),t=project(point(p,1,0,o));
+   const gr=g.createLinearGradient(a[0],a[1],t[0],t[1]);
+   const near=Math.max(0,Math.min(.5-z*.4,1));
+   gr.addColorStop(0,'rgba(150,120,190,.9)');gr.addColorStop(1,`rgba(${205+50*near|0},${190+60*near|0},${230+25*near|0},.86)`);
+   g.globalAlpha=appear;g.beginPath();edge.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
+   g.fillStyle=gr;g.fill();g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();
+   g.textAlign='center';g.textBaseline='middle';g.font='600 20px Georgia,serif';
+   for(const wd of p.words){
+    const P=project(point(p,wd.u,wd.v,o)),A=project(point(p,wd.u+.04,wd.v,o));
+    let dx=A[0]-P[0],dy=A[1]-P[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+    if(dx<0){dx=-dx;dy=-dy}
+    const k=S*p.l[1]/390*(.7+.3*Math.min(d/(S*.03),1)),max=S*p.l[1]*.4/k;
+    g.save();g.transform(dx*k,dy*k,-dy*k,dx*k,P[0],P[1]);
+    g.fillStyle=wd.u<.45?'#fff':'#35204f';g.fillText(wd.t,0,0,max);g.restore();
+   }
+  }
+  g.globalAlpha=1;
+  if(T>1.1)m.style.opacity=1;
+ }
+ requestAnimationFrame(frame);
+}
+b.onclick=()=>{b.hidden=true;start=performance.now()};
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
